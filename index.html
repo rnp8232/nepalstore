@@ -148,8 +148,12 @@ const nowTime=()=>new Date().toTimeString().slice(0,8);
 const debounce=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms);};};
 const LS={api:'sm_api',token:'sm_token',shop:'sm_shop',user:'sm_user',theme:'sm_theme',pin:'sm_pin',pinOn:'sm_pin_on'};
 
+/* ▼▼ PASTE YOUR APPS SCRIPT WEB APP URL HERE — THIS IS THE ONLY PLACE ▼▼ */
+const API_URL='https://script.googleusercontent.com/macros/echo?user_content_key=AUkAhnTSmORerwUUHVKxjbno9tCrFEiJzRd4WfTZoRogTlHKbzvX6psxYdGWJZ6CI4Z_WkmdZ3Rw2cMMrwOjY_EcliYwgeKKda5A2xPs6c_tCOehGY_HxrIR2aClCLboFd15ru3h7-zxuKwmz_Xc4rNqgq5f1EJ5Esd9cKDoAk8Err25OCCd_Y1ZXskcZSSpPERtC2o3SvCRcdT1OyKEojT-FKgzNH17_WSOd0y3dzQQnusww947gHH6E60ljl0079915uNYv4rQWVEJk5dK_cwarhkdVHuKMw&lib=MkDb3QjTS7itk7L5x5jML-JHURYrHTGUz';
+/* ▲▲ ends with /exec — not /dev ▲▲ */
+
 const S={
-  api:localStorage.getItem(LS.api)||'', token:localStorage.getItem(LS.token)||'',
+  api:localStorage.getItem(LS.api)||API_URL, token:localStorage.getItem(LS.token)||'',
   shop:localStorage.getItem(LS.shop)||'default', user:JSON.parse(localStorage.getItem(LS.user)||'null'),
   settings:{}, lists:{}, labels:{}, counts:{}, shops:[], schema:null,
   screen:'home', params:{}, hist:[], date:today(),
