@@ -2,32 +2,46 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Shop Money Manager</title>
 <link rel="manifest" href="manifest.json">
 <style>
+:root{--bg:#f1f5f9;--card:#fff;--text:#1e293b;--line:#e2e8f0;color-scheme:light}
+body.dark{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--line:#334155;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;font:19px/1.45 system-ui,sans-serif;background:#f1f5f9;color:#1e293b}
-header{background:#1d4ed8;color:#fff;padding:14px;font-size:1.3rem;font-weight:700}
-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:10px}
-button,input,select{font:inherit;width:100%;padding:12px;border-radius:10px;border:2px solid #cbd5e1;background:#fff;color:inherit;min-width:0}
+body{margin:0;font:18px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:96px}
+header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;padding:14px 16px;font-weight:800;font-size:1.25rem}
+header div{display:flex;gap:6px}
+header button{width:auto;min-width:46px;background:#ffffff26;border-color:#ffffff40;color:#fff}
+button,input,select{font:inherit;width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--text);min-width:0}
 button{font-weight:700;cursor:pointer}
-button.on,.save{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
-main{max-width:960px;margin:auto;padding:10px}
+.save{background:#2563eb;border-color:#2563eb;color:#fff}
+main{max-width:900px;margin:auto;padding:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px}
-.card b{display:block;font-size:1.5rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{border-radius:14px;padding:14px 8px;text-align:center;background:var(--c,var(--card));border:1px solid var(--line);color:var(--t,var(--text))}
+.tile b{display:block;font-size:1.3rem;overflow-wrap:anywhere}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.menu button{padding:16px 4px;border-radius:16px;font-size:.85rem}
+.menu i,footer i{display:block;font-style:normal;font-size:1.8rem}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 label{font-weight:600;display:block}
 .scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;background:#fff}
-td,th{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left;white-space:nowrap}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 td button{width:auto;padding:4px 10px}
+footer{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+footer button{border:0;font-size:.8rem;padding:6px}
+footer button.on{color:#3b82f6}
 </style>
 </head>
 <body>
-<header id="title"></header>
-<nav id="nav"></nav>
+<header><span id="title"></span><div id="tools"></div></header>
 <main id="main"></main>
+<footer id="nav"></footer>
 <script>
 // key: [English, Nepali, Hindi]
 const T={app:['Shop Money Manager','पसल हिसाब','दुकान हिसाब'],Home:['Home','गृह','होम'],Products:['Products','सामान','सामान'],
@@ -47,6 +61,8 @@ Shop:['Shop name','पसलको नाम','दुकान का नाम'
 Sync:['Sync to Google Sheet','Google Sheet मा पठाउनुहोस्','Google Sheet में भेजें'],Backup:['Download backup','ब्याकअप डाउनलोड','बैकअप डाउनलोड'],Restore:['Restore backup','ब्याकअप फर्काउनुहोस्','बैकअप वापस लाएँ'],
 SalesReturns:['Sales return','बिक्री फिर्ता','बिक्री वापसी'],PurchaseReturns:['Purchase return','खरिद फिर्ता','खरीद वापसी'],StockAdjustments:['Stock adjust','स्टक मिलान','स्टॉक समायोजन'],DailyClosing:['Daily closing','दैनिक हिसाब बन्द','दैनिक समापन'],
 BillNo:['Bill no (same for more items)','बिल नं (थप सामानका लागि उही)','बिल नं (और सामान के लिए वही)'],Reason:['Reason','कारण','कारण'],Difference:['Change (+ or -)','फरक (+ वा -)','बदलाव (+ या -)'],OpeningCash:['Opening cash','सुरुको नगद','शुरुआती नकद'],ClosingCash:['Closing cash','अन्तिम नगद','अंतिम नकद'],
+Menu:['Quick Menu','द्रुत मेनु','त्वरित मेनू'],Reports:['Reports','रिपोर्ट','रिपोर्ट'],Today:['Today','आज','आज'],Cash_:['Cash sales','नगद बिक्री','नकद बिक्री'],CreditS:['Credit sales','उधारो बिक्री','उधार बिक्री'],
+Net:['Net cash','नगद बाँकी','शुद्ध नकद'],Profit:['Month profit','महिनाको नाफा','महीने का लाभ'],Value:['Stock value','स्टक मूल्य','स्टॉक मूल्य'],Expired:['Expired items','म्याद सकिएका','समाप्त सामान'],Recent:['Recent sales','भर्खरका बिक्री','हाल की बिक्री'],Search:['Search','खोजी','खोजें'],Install:['Install app','एप इन्स्टल गर्नुहोस्','ऐप इंस्टॉल करें'],
 Sure:['Delete this record?','यो रेकर्ड मेट्ने?','यह रिकॉर्ड हटाएं?'],Cash:['Cash','नगद','नकद'],Credit:['Credit','उधारो','उधार']};
 const F={Products:'ProductName Category Unit CurrentRate Opening MinStockLevel',
 Sales:'BillNo Date ProductID Quantity Rate Discount PaymentMode CustomerID',
@@ -83,20 +99,42 @@ function cashDay(d){
 const LINK={ProductID:['Products','ProductName'],CustomerID:['Customers','Name'],SupplierID:['Suppliers','Name']};
 const nameOf=(f,id)=>by(LINK[f][0],f,id).map(r=>r[LINK[f][1]])[0]||'';
 
+const ICON={Home:'🏠',Menu:'🔳',Settings:'⚙️',Products:'📦',Sales:'🛒',Purchases:'🚚',Expenses:'👛',Customers:'👥',CreditPayments:'💰',Suppliers:'🏢',SupplierPayments:'💵',ExpiryTracking:'⏰',Notes:'📝',SalesReturns:'↩️',PurchaseReturns:'↪️',StockAdjustments:'⚖️',DailyClosing:'📅',Reports:'📊'};
+let installEvent=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;draw()});
+addEventListener('online',()=>draw());addEventListener('offline',()=>draw());
+const go=p=>{page=p;draw();scrollTo(0,0)};
+const btn=p=>`<button class="${p===page?'on':''}" onclick="go('${p}')"><i>${ICON[p]}</i>${t(p)}</button>`;
+const money=v=>'Rs '+(+v).toLocaleString('en-IN',{maximumFractionDigits:2});
+const tile=(k,v,c)=>`<div class="tile" ${c?`style="--c:${c};--t:#0f172a"`:''}>${t(k)}<b>${v}</b></div>`;
 function draw(){
   document.documentElement.lang=['en','ne','hi'][db.lang];
-  $('title').textContent=db.shop||t('app');
-  $('nav').innerHTML=['Home',...Object.keys(F),'Settings'].map(p=>`<button class="${p===page?'on':''}" onclick="page='${p}';draw()">${t(p)}</button>`).join('');
-  $('main').innerHTML=page==='Home'?'<div class="card grid">'+['From','To'].map(k=>`<label>${t(k)}<input type="date" id="${k}" value="${today()}" onchange="report()"></label>`).join('')+'</div><div class="grid" id="rep"></div>':page==='Settings'?settings():formPage();
-  if(page==='Home')report();
+  document.body.className=db.dark?'dark':'';
+  $('title').textContent=(navigator.onLine?'':'📴 ')+(db.shop||t('app'));
+  $('tools').innerHTML=(installEvent?`<button onclick="installEvent.prompt();installEvent=null;draw()">⬇ ${t('Install')}</button>`:'')+`<button onclick="db.dark=!db.dark;save();draw()">${db.dark?'☀️':'🌙'}</button>`;
+  $('nav').innerHTML=['Home','Menu','Settings'].map(btn).join('');
+  $('main').innerHTML=page==='Home'?home():page==='Menu'?`<div class="menu">${[...Object.keys(F),'Reports'].map(btn).join('')}</div>`:page==='Settings'?settings():page==='Reports'?
+    '<div class="card grid">'+['From','To'].map(k=>`<label>${t(k)}<input type="date" id="${k}" value="${today()}" onchange="report()"></label>`).join('')+'</div><div class="tiles" id="rep"></div>':formPage();
+  if(page==='Reports')report();
+}
+function home(){
+  const c=cashDay(today()),m=today().slice(0,7),month=(k,f)=>sum(db[k].filter(x=>x.Date.startsWith(m)),f);
+  const low=db.Products.filter(p=>stock(p)<=+p.MinStockLevel);
+  const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+  return `<div class="card"><h3>📅 ${t('Today')} - ${today()}</h3><div class="tiles">
+  ${tile('Sales',money(c.TotalSales),'#bbf7d0')+tile('Cash_',money(c.TotalCashSales),'#bfdbfe')+tile('CreditS',money(c.TotalCreditSales),'#fde68a')+tile('Expenses',money(c.TotalExpense),'#fecaca')+tile('Net',money(c.flow),'#a5f3fc')
+  +tile('Profit',money(month('Sales',x=>x.Total)-month('Purchases',x=>x.Total)-month('Expenses',x=>x.Amount)),'#e9d5ff')}</div></div>
+  <div class="card"><div class="tiles">${['Products','Customers','Suppliers'].map(k=>tile(k,db[k].length)).join('')+tile('Value',money(sum(db.Products,p=>stock(p)*p.CurrentRate)))}</div>
+  ${row(t('Due'),money(sum(db.Customers,owes)))+row(t('Pay'),money(sum(db.Suppliers,owed)))+row(t('Expired'),db.ExpiryTracking.filter(x=>x.ExpiryDate<today()).length)}</div>
+  ${low.length?`<div class="card"><h3>⚠️ ${t('Low')}</h3>${low.map(p=>row(esc(p.ProductName),stock(p))).join('')}</div>`:''}
+  <div class="card"><h3>🕘 ${t('Recent')}</h3>${db.Sales.slice(-5).reverse().map(x=>row(esc(nameOf('ProductID',x.ProductID)),money(x.Total))).join('')||'-'}</div>`;
 }
 function report(){
   const r=k=>db[k].filter(x=>x.Date>=$('From').value&&x.Date<=$('To').value);
-  const low=db.Products.filter(p=>stock(p)<=+p.MinStockLevel).map(p=>esc(p.ProductName)+' ('+stock(p)+')').join(', ');
-  $('rep').innerHTML=[['Sales',sum(r('Sales'),x=>x.Total)],['Purchases',sum(r('Purchases'),x=>x.Total)],['Expenses',sum(r('Expenses'),x=>x.Amount)],
-  ['CreditPayments',sum(r('CreditPayments'),x=>x.Amount)],['Due',sum(db.Customers,owes)],['Pay',sum(db.Suppliers,owed)]]
-  .map(([k,v])=>`<div class="card">${t(k)}<b>Rs ${v.toFixed(2)}</b></div>`).join('')+`<div class="card">${t('Low')}<div>${low||'-'}</div></div>`;
+  $('rep').innerHTML=[['Sales','Total'],['Purchases','Total'],['Expenses','Amount'],['CreditPayments','Amount'],['SupplierPayments','Amount'],['SalesReturns','Total']]
+  .map(([k,f])=>tile(k,money(sum(r(k),x=>x[f])))).join('');
 }
+function find(q){q=q.toLowerCase();document.querySelectorAll('tr+tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(q))}
 function field(f){
   const l=t(page==='Expenses'&&f==='Notes'||f==='Notes'?'Notes_':f);
   let input;
@@ -114,7 +152,8 @@ function formPage(){
   const cols=F[page].split(' ').filter(c=>c!=='Opening');
   const extra={Products:['StockQty',stock],Customers:['Balance',owes],Suppliers:['Balance',owed],Sales:['Total',r=>r.Total],SalesReturns:['Total',r=>r.Total],PurchaseReturns:['Total',r=>r.Total],DailyClosing:['ClosingCash',r=>r.ClosingCash],Purchases:['Total',r=>r.Total]}[page];
   const cell=(r,c)=>LINK[c]?nameOf(c,r[c]):c==='PaymentMode'?t(r[c]):r[c];
-  return `<form class="card grid" onsubmit="add(event)">${F[page].split(' ').map(field).join('')}<button class="save">${t('Save')}</button></form>
+  return `<h2>${ICON[page]} ${t(page)}</h2><form class="card grid" onsubmit="add(event)">${F[page].split(' ').map(field).join('')}<button class="save">${t('Save')}</button></form>
+  <input placeholder="🔍 ${t('Search')}" oninput="find(this.value)">
   <div class="scroll"><table><tr>${cols.map(c=>`<th>${t(c==='Notes'?'Notes_':c)}</th>`).join('')}${extra?`<th>${t(extra[0])}</th>`:''}<th></th></tr>
   ${db[page].slice().reverse().map(r=>`<tr>${cols.map(c=>`<td>${esc(cell(r,c))}</td>`).join('')}${extra?`<td>${esc(extra[1](r))}</td>`:''}<td><button onclick="del(${r[ID[page]]})">✕</button></td></tr>`).join('')}</table></div>`;
 }
