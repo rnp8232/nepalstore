@@ -1,28 +1,11 @@
-const CACHE_NAME = 'shop-money-v2';
-const urlsToCache = [
-  './',
-  './index.html',
-  './manifest.json'
-];
-
-self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('fetch', event => {
-  event.respondWith(
-    caches.match(event.request).then(response => {
-      return response || fetch(event.request);
-    })
-  );
-});
-
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(names => Promise.all(names.filter(n => n !== CACHE_NAME).map(n => caches.delete(n))))
-  );
-  self.clients.claim();
+// Saves the app on the device so it opens without internet
+const FILES = ['./', './index.html', './manifest.json'];
+self.addEventListener('install', e => e.waitUntil(caches.open('shop-v2').then(c => c.addAll(FILES))));
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).then(r => {
+    const copy = r.clone();
+    caches.open('shop-v2').then(c => c.put(e.request, copy));
+    return r;
+  }).catch(() => caches.match(e.request)));
 });
